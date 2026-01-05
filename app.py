@@ -1,23 +1,30 @@
 import streamlit as st
 import numpy as np
 import joblib
+import os
+
+st.set_page_config(page_title="Weather Prediction", page_icon="🌦️")
+st.title("🌦️ Weather Prediction System")
+st.write("Random Forest Regression Model")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "weather_model.pkl")
 
 # Load model
-model = joblib.load("weather_model.pkl")
-
-st.set_page_config(page_title="Weather Prediction (Naive Bayes)", page_icon="🌦️")
-
-st.title("🌦️ Weather Prediction System")
-st.write("Naive Bayes Classification Model (2 Features Only)")
+try:
+    model = joblib.load(MODEL_PATH)
+    st.success("✅ Model loaded successfully")
+except Exception as e:
+    st.error(f"❌ Error loading model: {e}")
+    st.stop()
 
 st.sidebar.header("Enter Weather Details")
 
-# ✅ ONLY TWO INPUTS
-feature1 = st.sidebar.number_input("Feature 1 (e.g. Humidity)", step=1.0)
-feature2 = st.sidebar.number_input("Feature 2 (e.g. Pressure)", step=1.0)
+sunlight = st.sidebar.number_input("Hours of Sunlight", value=0.0)
+humidity = st.sidebar.number_input("Humidity Level", value=0.0)
 
-if st.button("🔮 Predict"):
-    input_data = np.array([[feature1, feature2]])
+if st.button("🔮 Predict Temperature"):
+    input_data = np.array([[sunlight, humidity]])
     prediction = model.predict(input_data)
 
-    st.success(f"✅ Prediction Result: **{prediction[0]}**")
+    st.success(f"🌡️ Predicted Temperature: **{prediction[0]:.2f} °C**")
